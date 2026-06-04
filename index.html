@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CUT IT OUT — by Madeleine White</title>
+<meta name="description" content="CUT IT OUT — a fashion-altering vanity kit by Madeleine White. For clothes that need a little chaos." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+  :root{
+    --cream:#f9f6ec;
+    --paper:#fdfbf4;
+    --sage:#9aa877;
+    --sage-deep:#5d6b3e;
+    --sage-soft:#c3cba6;
+    --gingham:#9aa877;
+    --butter:#f0e4c0;
+    --pink:#e3b9b9;
+    --pink-deep:#c08c8c;
+    --ink:#444f2d;
+    --ink-soft:#6f7757;
+    --line:rgba(93,107,62,.22);
+    --shadow:0 22px 50px -28px rgba(70,80,45,.45);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'EB Garamond', Georgia, serif;
+    font-size:19px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{max-width:100%;display:block;}
+  a{color:inherit;}
+
+  /* ---------- Reusable bits ---------- */
+  .eyebrow{
+    font-family:'Jost', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.32em;
+    font-size:12px;
+    font-weight:400;
+    color:var(--sage-deep);
+  }
+  .display{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:500;
+    line-height:1.02;
+    letter-spacing:.005em;
+  }
+  .italic{font-style:italic;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+  .center{text-align:center;}
+
+  /* Gingham fabric background */
+  .gingham{
+    background-color:var(--cream);
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 26px, rgba(154,168,119,.40) 26px 52px),
+      repeating-linear-gradient(0deg,  transparent 0 26px, rgba(154,168,119,.40) 26px 52px);
+  }
+  .gingham-diag{
+    background-color:var(--cream);
+    background-image:
+      repeating-linear-gradient(45deg,  transparent 0 30px, rgba(154,168,119,.34) 30px 60px),
+      repeating-linear-gradient(-45deg, transparent 0 30px, rgba(154,168,119,.34) 30px 60px);
+  }
+
+  /* Buttons */
+  .btn{
+    font-family:'Jost', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    font-size:13px;
+    font-weight:400;
+    display:inline-flex;
+    align-items:center;
+    gap:.6em;
+    padding:15px 30px;
+    border-radius:40px;
+    border:1px solid var(--sage-deep);
+    background:var(--sage-deep);
+    color:var(--paper);
+    cursor:pointer;
+    text-decoration:none;
+    transition:transform .2s ease, background .2s ease, color .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);background:#4d5a31;}
+  .btn-ghost{
+    background:transparent;color:var(--sage-deep);
+  }
+  .btn-ghost:hover{background:rgba(93,107,62,.08);}
+
+  /* Scalloped ornate frame (SVG-ish via CSS) wrapper */
+  .scallop{position:relative;}
+
+  /* Image placeholder fallback when files aren't dropped in yet */
+  .ph{position:relative;background:var(--paper);}
+  .ph img{transition:opacity .3s ease;}
+  img.broken{opacity:0;}
+  .ph[data-label]::after{
+    content:attr(data-label);
+    position:absolute;inset:0;
+    display:none;
+    align-items:center;justify-content:center;
+    text-align:center;padding:24px;
+    font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);
+    background:
+      repeating-linear-gradient(45deg, rgba(154,168,119,.10) 0 12px, transparent 12px 24px),
+      var(--paper);
+    border:1px dashed var(--line);
+  }
+  .ph.show-ph::after{display:flex;}
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;top:0;z-index:50;
+    background:rgba(249,246,236,.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;}
+  .brandmark{
+    font-family:'Cormorant Garamond',serif;
+    font-style:italic;font-weight:600;font-size:26px;
+    color:var(--sage-deep);letter-spacing:.02em;
+  }
+  .nav-right{display:flex;align-items:center;gap:26px;}
+  .nav-right .by{font-style:italic;color:var(--ink-soft);font-size:17px;}
+  @media(max-width:680px){.nav-right .by{display:none;}}
+
+  /* ---------- HERO (editorial cover) ---------- */
+  header.hero{position:relative;overflow:hidden;padding:0;height:100vh;min-height:680px;
+    display:flex;align-items:flex-end;}
+  .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    object-position:62% 46%;z-index:0;}
+  .hero-scrim{position:absolute;inset:0;z-index:1;background:
+    linear-gradient(86deg, rgba(249,246,236,.96) 0%, rgba(249,246,236,.86) 30%, rgba(249,246,236,.45) 50%, rgba(249,246,236,.05) 70%, rgba(249,246,236,0) 82%),
+    linear-gradient(0deg, rgba(249,246,236,.55) 0%, rgba(249,246,236,0) 30%);}
+  .hero-inner{position:relative;z-index:3;width:100%;padding-top:120px;padding-bottom:9vh;}
+  .hero-cover{max-width:700px;}
+  .hero-cover .eyebrow{display:block;margin-bottom:20px;}
+  .cover-title{
+    font-family:'Cormorant Garamond',serif;font-weight:500;
+    font-size:clamp(78px,13.5vw,182px);line-height:.84;letter-spacing:.004em;
+    margin:0;color:var(--ink);}
+  .cover-tag{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:clamp(27px,3.6vw,42px);color:var(--sage-deep);
+    margin:22px 0 0;line-height:1.12;}
+  .cover-sub{font-size:18px;color:var(--ink-soft);max-width:48ch;margin:16px 0 30px;
+    font-style:italic;line-height:1.45;}
+  .hero-cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+  .launch-pill{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--sage-deep);display:flex;align-items:center;gap:8px;}
+  .launch-pill b{font-weight:500;}
+
+  /* wax-seal badge */
+  .hero-seal{position:absolute;z-index:3;top:112px;right:6.5%;width:154px;height:196px;
+    transform:rotate(-7deg);filter:drop-shadow(0 10px 20px rgba(70,80,45,.16));}
+  .hero-seal svg{width:100%;height:100%;}
+
+  /* vertical caption detail */
+  .hero-vert{position:absolute;z-index:3;right:34px;bottom:9vh;
+    writing-mode:vertical-rl;text-orientation:mixed;
+    font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.32em;
+    font-size:11px;color:var(--ink-soft);}
+
+  @media(max-width:880px){
+    header.hero{height:auto;min-height:0;align-items:stretch;}
+    .hero-bg{object-position:60% 38%;}
+    .hero-scrim{background:linear-gradient(0deg, rgba(249,246,236,.97) 10%, rgba(249,246,236,.6) 42%, rgba(249,246,236,.18) 100%);}
+    .hero-inner{padding-top:110px;padding-bottom:46px;min-height:92vh;display:flex;align-items:flex-end;}
+    .hero-cover{max-width:none;}
+    .cover-sub{max-width:none;}
+    .hero-seal{width:100px;height:128px;top:86px;right:20px;}
+    .hero-vert{display:none;}
+  }
+
+  /* ---------- SECTION SHELLS ---------- */
+  section{position:relative;}
+  .pad{padding:108px 0;}
+  .pad-sm{padding:78px 0;}
+  .section-eyebrow{display:block;margin-bottom:18px;}
+  h2.display{font-size:clamp(40px,5.6vw,68px);margin:0 0 24px;color:var(--ink);}
+  h3.display{font-size:clamp(26px,3vw,34px);margin:0 0 10px;color:var(--ink);}
+  .lead{font-size:22px;color:var(--ink);max-width:60ch;}
+  .muted{color:var(--ink-soft);}
+
+  /* divider scallop */
+  .scallop-divider{height:26px;width:100%;display:block;color:var(--sage-soft);}
+
+  /* ---------- WHY THIS CREATOR ---------- */
+  .why{background:var(--paper);}
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+  .why-portrait .ph{
+    aspect-ratio:4/5;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);
+    border:1px solid var(--line);
+  }
+  .why-portrait img{width:100%;height:100%;object-fit:cover;}
+  .pullquote{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:clamp(26px,3.2vw,38px);line-height:1.3;color:var(--sage-deep);
+    margin:0 0 28px;
+  }
+  .why-points{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:22px;}
+  .why-points li{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;}
+  .why-points .num{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:30px;
+    color:var(--pink-deep);line-height:1;min-width:34px;
+  }
+  .why-points h4{margin:0 0 4px;font-family:'Jost',sans-serif;font-weight:500;
+    text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--ink);}
+  .why-points p{margin:0;color:var(--ink-soft);font-size:18px;}
+  @media(max-width:880px){.why-grid{grid-template-columns:1fr;gap:40px;}}
+
+  /* ---------- PRODUCT SHOWCASE ---------- */
+  .showcase{overflow:hidden;}
+  .show-head{max-width:760px;margin:0 auto 56px;text-align:center;}
+  .show-grid{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:22px;
+  }
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:6px;
+    overflow:hidden;box-shadow:0 14px 36px -26px rgba(70,80,45,.5);
+  }
+  .card .ph{overflow:hidden;}
+  .card .ph img{width:100%;height:100%;object-fit:cover;}
+  .card .cap{padding:18px 22px 22px;}
+  .card .cap .eyebrow{font-size:11px;}
+  .card .cap h4{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:23px;margin:6px 0 4px;color:var(--ink);}
+  .card .cap p{margin:0;font-size:16px;color:var(--ink-soft);}
+
+  .span-7{grid-column:span 7;}
+  .span-5{grid-column:span 5;}
+  .span-6{grid-column:span 6;}
+  .span-4{grid-column:span 4;}
+  .ar-43 .ph{aspect-ratio:4/3;}
+  .ar-45 .ph{aspect-ratio:4/5;}
+  .ar-11 .ph{aspect-ratio:1/1;}
+  .ar-169 .ph{aspect-ratio:16/10;}
+  @media(max-width:880px){
+    .span-7,.span-5,.span-6,.span-4{grid-column:span 12;}
+  }
+
+  /* whats inside chips */
+  .inside{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;}
+  .chip{
+    font-family:'Jost',sans-serif;font-size:13px;letter-spacing:.06em;
+    padding:9px 18px;border-radius:30px;background:var(--cream);
+    border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .chip b{color:var(--sage-deep);font-weight:500;}
+
+  /* hack cards strip */
+  .hacks{background:var(--paper);}
+  .hack-row{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:48px;}
+  .hack{
+    background:var(--cream);border:1px solid var(--line);border-radius:6px;
+    padding:26px 20px;text-align:center;position:relative;
+  }
+  .hack .no{font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--pink-deep);font-size:22px;}
+  .hack h5{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;
+    font-size:21px;margin:8px 0 8px;color:var(--ink);line-height:1.15;}
+  .hack p{margin:0;font-size:15px;color:var(--ink-soft);}
+  @media(max-width:880px){.hack-row{grid-template-columns:1fr 1fr;}}
+  @media(max-width:520px){.hack-row{grid-template-columns:1fr;}}
+
+  /* ---------- DATA ---------- */
+  .data{background:var(--ink);color:var(--cream);}
+  .data .eyebrow{color:var(--sage-soft);}
+  .data-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:60px;align-items:center;}
+  .bignum{
+    font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:clamp(110px,17vw,210px);line-height:.85;color:var(--butter);
+    letter-spacing:-.01em;
+  }
+  .bignum .x{font-style:italic;font-size:.5em;color:var(--pink);}
+  .data h2{color:var(--cream);}
+  .data .lead{color:rgba(249,246,236,.82);}
+  .data .source{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.1em;
+    text-transform:uppercase;color:rgba(195,203,166,.7);margin-top:26px;}
+  .chart-card{
+    background:rgba(249,246,236,.04);border:1px solid rgba(195,203,166,.25);
+    border-radius:10px;padding:30px 28px 22px;
+  }
+  .chart-card h4{margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-weight:500;font-size:24px;color:var(--cream);}
+  .chart-card .sub{font-size:15px;color:rgba(249,246,236,.6);margin:0 0 18px;}
+  .chart-wrap{position:relative;height:320px;}
+  @media(max-width:880px){.data-grid{grid-template-columns:1fr;gap:38px;}}
+
+  /* market stat strip */
+  .market{display:flex;gap:50px;flex-wrap:wrap;margin-top:40px;}
+  .market .stat .n{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:46px;color:var(--butter);line-height:1;}
+  .market .stat .l{font-size:15px;color:rgba(249,246,236,.7);max-width:22ch;margin-top:6px;}
+
+  /* ---------- CTA ---------- */
+  .cta{position:relative;overflow:hidden;}
+  .cta .inner{
+    max-width:720px;margin:0 auto;text-align:center;position:relative;z-index:2;
+    background:rgba(253,251,244,.78);backdrop-filter:blur(3px);
+    border:1px solid var(--line);border-radius:14px;padding:64px 48px;
+    box-shadow:var(--shadow);
+  }
+  .cta h2{margin-bottom:14px;}
+  .countdown{display:flex;justify-content:center;gap:22px;margin:30px 0 34px;}
+  .cd-box{min-width:84px;}
+  .cd-box .n{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:54px;color:var(--sage-deep);line-height:1;}
+  .cd-box .l{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-top:6px;}
+  .waitlist{display:flex;gap:10px;max-width:440px;margin:0 auto;}
+  .waitlist input{
+    flex:1;font-family:'EB Garamond',serif;font-size:17px;
+    padding:14px 18px;border-radius:40px;border:1px solid var(--line);
+    background:var(--paper);color:var(--ink);outline:none;
+  }
+  .waitlist input:focus{border-color:var(--sage);}
+  .wl-note{font-size:15px;color:var(--ink-soft);margin-top:16px;font-style:italic;}
+  .wl-success{display:none;margin-top:20px;color:var(--sage-deep);font-style:italic;font-size:21px;}
+  @media(max-width:520px){.waitlist{flex-direction:column;}.countdown{gap:12px;}.cd-box{min-width:64px;}.cd-box .n{font-size:42px;}}
+
+  /* ---------- PRICE / VALUE ANCHOR ---------- */
+  .price-anchor{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;margin:6px 0 4px;}
+  .price-anchor .now{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:52px;color:var(--sage-deep);line-height:1;}
+  .price-anchor .rrp{font-size:18px;color:var(--ink-soft);text-decoration:line-through;}
+  .price-anchor .tag{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--pink-deep);
+    border:1px solid var(--pink);border-radius:30px;padding:5px 12px;}
+  .price-sub{font-size:15px;color:var(--ink-soft);font-style:italic;margin:0;}
+  .value-line{margin-top:28px;text-align:center;font-size:17px;color:var(--ink-soft);}
+  .value-line b{color:var(--sage-deep);font-weight:500;}
+
+  /* ---------- NO-SEW REASSURANCE ---------- */
+  .nosew{background:var(--paper);}
+  .nosew .head{max-width:720px;margin:0 auto 50px;text-align:center;}
+  .nosew-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
+  .ns-card{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:34px 28px;text-align:center;}
+  .ns-card .ic{font-size:24px;color:var(--sage-deep);}
+  .ns-card h4{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:24px;margin:12px 0 8px;color:var(--ink);}
+  .ns-card p{margin:0;font-size:16px;color:var(--ink-soft);}
+  .nosew .reassure{text-align:center;margin:44px auto 0;max-width:24ch;
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(24px,3vw,34px);color:var(--sage-deep);line-height:1.22;}
+  @media(max-width:880px){.nosew-grid{grid-template-columns:1fr;}}
+
+  .scarcity{font-family:'Jost',sans-serif;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pink-deep);margin-top:18px;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:rgba(249,246,236,.75);padding:46px 0;text-align:center;}
+  footer .brandmark{color:var(--butter);font-size:30px;}
+  footer p{margin:10px 0 0;font-size:15px;}
+  footer .tiny{font-family:'Jost',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(195,203,166,.6);margin-top:18px;}
+
+  /* small float sticker reveal */
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+
+  /* ---------- OPENER: scroll-to-open the case ---------- */
+  .opener{position:relative;height:230vh;background:var(--paper);}
+  .opener-sticky{position:sticky;top:0;height:100vh;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+    padding:0 24px;}
+  .opener .hint{font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.26em;
+    font-size:11px;color:var(--ink-soft);transition:opacity .3s ease;}
+  .op-title{position:relative;height:1.25em;width:100%;text-align:center;}
+  .op-title span{position:absolute;left:50%;top:0;transform:translateX(-50%);white-space:nowrap;
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:clamp(30px,4.4vw,52px);color:var(--ink);}
+  .op-title .t-open{color:var(--sage-deep);opacity:0;}
+  .op-stage{position:relative;width:min(78vw,440px);height:min(58vh,520px);
+    border-radius:8px;overflow:hidden;box-shadow:var(--shadow);background:var(--cream);}
+  .op-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    will-change:transform,opacity;}
+  .op-open{opacity:0;}
+  .op-closed{opacity:1;}
+  .op-glow{position:absolute;left:50%;top:50%;width:120%;height:120%;
+    transform:translate(-50%,-50%);z-index:-1;filter:blur(34px);
+    background:radial-gradient(ellipse at center,rgba(154,168,119,.55),rgba(154,168,119,0) 65%);}
+  .op-contents{display:flex;gap:13px;flex-wrap:wrap;justify-content:center;max-width:580px;}
+  .op-chip{font-family:'Jost',sans-serif;font-size:13px;letter-spacing:.03em;color:var(--ink);
+    background:var(--cream);border:1px solid var(--line);border-radius:30px;padding:9px 18px;
+    opacity:0;transform:translateY(16px);will-change:transform,opacity;}
+  @media(max-width:880px){
+    .opener{height:auto;}
+    .opener-sticky{position:static;height:auto;padding:64px 24px;}
+    .op-stage{width:min(86vw,360px);height:440px;}
+    .op-closed{display:none;}
+    .op-open{opacity:1 !important;transform:none !important;}
+    .op-chip{opacity:1 !important;transform:none !important;}
+    .opener .hint{display:none;}
+    .op-title{height:auto;position:static;}
+    .op-title span{position:static;transform:none;white-space:normal;}
+    .op-title .t-closed{display:none;}
+    .op-title .t-open{opacity:1 !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<nav>
+  <div class="wrap">
+    <span class="brandmark">cut it out</span>
+    <div class="nav-right">
+      <span class="by">by Madeleine White</span>
+      <a href="#waitlist" class="btn">Join the waitlist</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= HERO (editorial cover) ================= -->
+<header class="hero" id="top">
+  <!-- full-bleed product photo -->
+  <img class="hero-bg" src="assets/hero-product.png" alt="CUT IT OUT linen vanity kit, closed, embroidered with green florals" />
+  <div class="hero-scrim"></div>
+
+  <!-- wax-seal badge (the ornate 'cut it out' logo lockup) -->
+  <span class="hero-seal" aria-hidden="true">
+    <svg viewBox="0 0 120 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M60 6
+        C40 6 30 14 26 26 C16 26 8 38 12 52 C4 64 4 88 12 100
+        C8 114 16 126 26 126 C30 138 40 146 60 146
+        C80 146 90 138 94 126 C104 126 112 114 108 100
+        C116 88 116 64 108 52 C112 38 104 26 94 26
+        C90 14 80 6 60 6 Z"
+        stroke="#5d6b3e" stroke-width="1.4" fill="rgba(253,251,244,.66)"/>
+      <text x="60" y="58" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-weight="600" font-size="26" fill="#4d5a31">cut</text>
+      <text x="60" y="86" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-weight="600" font-size="26" fill="#4d5a31">it</text>
+      <text x="60" y="114" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-weight="600" font-size="26" fill="#4d5a31">out</text>
+    </svg>
+  </span>
+
+  <div class="wrap hero-inner">
+    <div class="hero-cover">
+      <span class="eyebrow">A Madeleine White Original</span>
+      <h1 class="cover-title">CUT IT<br/>OUT</h1>
+      <p class="cover-tag">for clothes that need a little chaos.</p>
+      <p class="cover-sub">For the dress that is almost right, the skirt that would be better three inches shorter, and every forgotten piece begging for a second chance.</p>
+      <div class="hero-cta">
+        <a href="#waitlist" class="btn">Join the waitlist</a>
+        <span class="launch-pill">✦ Drops <b>14 Sept 2026</b></span>
+      </div>
+    </div>
+  </div>
+
+  <span class="hero-vert">The Fashion-Altering Vanity Kit · Est. 2026</span>
+</header>
+
+<!-- ================= WHY THIS CREATOR ================= -->
+<section class="why pad" id="why">
+  <div class="wrap">
+    <div class="center" style="max-width:760px;margin:0 auto 64px;">
+      <span class="eyebrow section-eyebrow">Why Madeleine · Why now</span>
+      <h2 class="display">She never taught them to shop.<br/>She taught them to <span class="italic" style="color:var(--sage-deep)">pick up scissors.</span></h2>
+      <p class="lead muted" style="margin:0 auto;">Madeleine White's whole thesis is that fashion is something you <em>make</em>, not just buy. CUT IT OUT is the most honest product she could ever sell — it literally puts her superpower in her fans' hands.</p>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-portrait reveal">
+        <div class="ph" data-label="assets/embroidery.png — embroidered 'cut it out' panel">
+          <img src="assets/embroidery.png" alt="Hand-embroidered 'cut it out' panel framed by green florals" />
+        </div>
+      </div>
+
+      <div class="why-copy reveal">
+        <p class="pullquote">"Every comment under her DIYs is the same: <em>'wait — how did you make that?'</em> This kit is the answer, boxed."</p>
+        <p class="muted" style="margin-top:0">For years her audience has watched her turn thrift-finds and back-of-the-wardrobe mistakes into outfits people stop her for in the street. They don't want the finished dress — they want to <strong>do it themselves</strong>. That intent is the product.</p>
+
+        <ul class="why-points">
+          <li>
+            <span class="num">1.</span>
+            <div>
+              <h4>The audience already does this</h4>
+              <p>Her community isn't passive. They thrift, they restyle, they ask for the hack. CUT IT OUT removes the only thing standing between watching and making: the right tools, curated and pretty.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">2.</span>
+            <div>
+              <h4>It converts viewers into creators</h4>
+              <p>A finished garment is worn once. A kit gets used, filmed, and posted — every alteration is content that tags her back. The product markets itself in her own community's hands.</p>
+            </div>
+          </li>
+          <li>
+            <span class="num">3.</span>
+            <div>
+              <h4>It's the brand, made physical</h4>
+              <p>English storybook softness meets LA cool-girl chaos. Pretty enough to leave on a dresser, useful enough to never put away. No generic sewing kit can fake that aesthetic — only she owns it.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPENER: scroll to open the case ================= -->
+<section class="opener" id="opener" aria-label="Open the case">
+  <div class="opener-sticky">
+    <div class="hint" id="opHint">↓  scroll to open the case</div>
+    <div class="op-title">
+      <span class="t-closed">A case full of almost.</span>
+      <span class="t-open">Now cut it out.</span>
+    </div>
+    <div class="op-stage">
+      <div class="op-glow"></div>
+      <img class="op-open" src="assets/case-open.png" alt="The open CUT IT OUT case revealing the kit inside" />
+      <img class="op-closed" src="assets/hero-product.png" alt="The closed CUT IT OUT vanity case" />
+    </div>
+    <div class="op-contents">
+      <span class="op-chip">✦ The Mini Stitcher</span>
+      <span class="op-chip">✂ Signature scissors</span>
+      <span class="op-chip">❀ Dreamy trims &amp; lace</span>
+      <span class="op-chip">♡ Hack cards</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRODUCT SHOWCASE (AI VISUALS) ================= -->
+<section class="showcase pad gingham" id="product">
+  <div class="wrap">
+    <div class="show-head">
+      <span class="eyebrow section-eyebrow">The kit</span>
+      <h2 class="display">A tiny portable atelier.</h2>
+      <p class="lead muted" style="margin:0 auto;">Part English storybook, part rhinestone emergency kit. One beautiful case, everything she'd actually reach for.</p>
+    </div>
+
+    <div class="show-grid">
+      <div class="card span-7 ar-43">
+        <div class="ph" data-label="assets/case-open.png — open case: mini sewing machine, mirror, gingham lining">
+          <img src="assets/case-open.png" alt="Open CUT IT OUT vanity case revealing the Mini Stitcher, mirror and threads" />
+        </div>
+        <div class="cap">
+          <span class="eyebrow">The hero tool</span>
+          <h4>Meet the Mini Stitcher</h4>
+          <p>A cream, beginner-friendly portable machine for hems, straps, trims &amp; quick fixes — sized to live inside the case. Honest about what it's for: transformations, not tailoring.</p>
+        </div>
+      </div>
+
+      <div class="card span-5 ar-45">
+        <div class="ph" data-label="assets/mirror.png — antique mirror in the lid">
+          <img src="assets/mirror.png" alt="Antique gold mirror set into the gingham-lined lid of the case" />
+        </div>
+        <div class="cap">
+          <span class="eyebrow">A vanity, not a toolbox</span>
+          <h4>Pretty enough to leave out</h4>
+          <p>An antique-gold mirror in the gingham lid, scissors and threads cradled below. The kind of thing you photograph, not hide in a drawer.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="show-grid" style="margin-top:22px;">
+      <div class="card span-4 ar-11">
+        <div class="ph" data-label="assets/clasp.png — antique brass clasp">
+          <img src="assets/clasp.png" alt="Antique brass clasp on the linen case" />
+        </div>
+        <div class="cap">
+          <span class="eyebrow">The details</span>
+          <h4>Brass clasp</h4>
+          <p>A reassuring click — keeps your chaos contained.</p>
+        </div>
+      </div>
+      <div class="card span-4 ar-11">
+        <div class="ph" data-label="assets/handle.png — linen carry handle">
+          <img src="assets/handle.png" alt="Linen carry handle stitched to the case" />
+        </div>
+        <div class="cap">
+          <span class="eyebrow">The details</span>
+          <h4>Carry handle</h4>
+          <p>Your atelier, packed up and out the door.</p>
+        </div>
+      </div>
+      <div class="card span-4 ar-11">
+        <div class="ph" data-label="assets/hinge.png — aged brass hinge">
+          <img src="assets/hinge.png" alt="Aged brass hinge on the linen case" />
+        </div>
+        <div class="cap">
+          <span class="eyebrow">The details</span>
+          <h4>Aged brass hinge</h4>
+          <p>Built to be opened a thousand times.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="inside">
+      <span class="chip"><b>✂</b> Signature fabric scissors</span>
+      <span class="chip"><b>✦</b> The Mini Stitcher</span>
+      <span class="chip"><b>·</b> Seam ripper</span>
+      <span class="chip"><b>·</b> Measuring tape &amp; chalk</span>
+      <span class="chip"><b>·</b> No-sew rescue pack</span>
+      <span class="chip"><b>❀</b> Ivory lace &amp; pearl trim</span>
+      <span class="chip"><b>✦</b> Iron-on rhinestones</span>
+      <span class="chip"><b>✿</b> Butterfly &amp; bow appliqués</span>
+      <span class="chip"><b>·</b> Cutout templates</span>
+      <span class="chip"><b>♡</b> Hack cards + Oops card</span>
+    </div>
+
+    <p class="value-line">Everything in the case adds up to roughly <b>£120</b> bought separately — and none of it would match.<br/>Founding price <b>£72</b>.</p>
+  </div>
+</section>
+
+<!-- ================= HACK CARDS ================= -->
+<section class="hacks pad-sm" id="hacks">
+  <div class="wrap center">
+    <span class="eyebrow section-eyebrow">Collectible hack cards · QR video tutorials</span>
+    <h2 class="display">Five ways to cause a little chaos.</h2>
+    <div class="hack-row">
+      <div class="hack reveal"><div class="no">01</div><h5>The Emergency Crop</h5><p>Tees, tanks &amp; cardigans, shorter — immediately.</p></div>
+      <div class="hack reveal"><div class="no">02</div><h5>The Storybook Bow</h5><p>Bows on straps, necklines, sleeves or the back.</p></div>
+      <div class="hack reveal"><div class="no">03</div><h5>The Fairy Hem</h5><p>Shorten &amp; finish with lace, ribbon or rhinestones.</p></div>
+      <div class="hack reveal"><div class="no">04</div><h5>The Butterfly Fix</h5><p>Cover a stain or hole with an appliqué — on purpose.</p></div>
+      <div class="hack reveal"><div class="no">05</div><h5>The Going-Out Cutout</h5><p>Neckline, shoulder, side or back, with templates.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NO-SEW REASSURANCE ================= -->
+<section class="nosew pad" id="nosew">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow section-eyebrow">Never sewn a thing? Good.</span>
+      <h2 class="display">You don't need to know how to sew.</h2>
+      <p class="lead muted" style="margin:0 auto;">CUT IT OUT isn't tailoring. It's permission to cut into something and make it yours — designed for people whose closest brush with a needle was a missing button.</p>
+    </div>
+
+    <div class="nosew-grid">
+      <div class="ns-card reveal">
+        <div class="ic">▷</div>
+        <h4>Follow-along videos</h4>
+        <p>Every hack card has a QR code to a short tutorial from Madeleine. Pause it, rewind it, redo it. No experience assumed.</p>
+      </div>
+      <div class="ns-card reveal">
+        <div class="ic">❀</div>
+        <h4>The No-Sew Rescue Pack</h4>
+        <p>Hem tape, fashion tape and iron-on rhinestones mean real transformations with zero stitches. The machine is optional.</p>
+      </div>
+      <div class="ns-card reveal">
+        <div class="ic">✶</div>
+        <h4>One simple stitch</h4>
+        <p>The Mini Stitcher does one beginner stitch, the honest way. If you can use a glue gun, you can use this — and there's an Oops card for when it goes sideways.</p>
+      </div>
+    </div>
+
+    <p class="reassure">"If I can do it in my bedroom, you can do it in yours."</p>
+  </div>
+</section>
+
+<!-- ================= DATA VISUAL ================= -->
+<section class="data pad" id="proof">
+  <div class="wrap">
+    <div class="data-grid">
+      <div>
+        <span class="eyebrow section-eyebrow">The case, in one number</span>
+        <div class="bignum">5.3<span class="x">×</span></div>
+        <h2 class="display" style="font-size:clamp(30px,4vw,46px);margin-top:18px;">Her DIY transformations are saved 5.3× more than anything else she posts.</h2>
+        <p class="lead">A "save" is intent to do it later. Her audience isn't bookmarking outfits to admire — they're bookmarking them to <em>make</em>. CUT IT OUT is the product that demand has been asking for.</p>
+        <p class="source">Source: Illustrative — Madeleine White content analytics, trailing 90 days (mock data for demo)</p>
+
+        <div class="market">
+          <div class="stat">
+            <div class="n">3.4M</div>
+            <div class="l">followers across TikTok, Instagram &amp; YouTube</div>
+          </div>
+          <div class="stat">
+            <div class="n">$9.2B</div>
+            <div class="l">projected DIY &amp; upcycled-fashion market by 2030 (~13% CAGR)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h4>Saves per 100k views, by content type</h4>
+        <p class="sub">Madeleine White — trailing 90 days (illustrative)</p>
+        <div class="chart-wrap">
+          <canvas id="savesChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA / WAITLIST ================= -->
+<section class="cta pad gingham-diag" id="waitlist">
+  <div class="wrap">
+    <div class="inner">
+      <span class="eyebrow section-eyebrow">The drop</span>
+      <h2 class="display">Be first to cut it out.</h2>
+      <p class="muted" style="max-width:50ch;margin:0 auto;">Founding members get early access, the founding price locked in, and a free butterfly appliqué pack.</p>
+
+      <div class="price-anchor">
+        <span class="now">£72</span>
+        <span class="rrp">£94</span>
+        <span class="tag">Founding price</span>
+      </div>
+      <p class="price-sub">≈ £120 of tools &amp; trims inside · locked in for the first 1,500 kits.</p>
+
+      <div class="countdown" id="countdown" aria-label="Time until launch">
+        <div class="cd-box"><div class="n" id="cd-days">—</div><div class="l">Days</div></div>
+        <div class="cd-box"><div class="n" id="cd-hrs">—</div><div class="l">Hours</div></div>
+        <div class="cd-box"><div class="n" id="cd-min">—</div><div class="l">Mins</div></div>
+        <div class="cd-box"><div class="n" id="cd-sec">—</div><div class="l">Secs</div></div>
+      </div>
+
+      <form class="waitlist" id="wlForm" onsubmit="return joinWaitlist(event)">
+        <input type="email" id="wlEmail" placeholder="your@email.com" required aria-label="Email address" />
+        <button type="submit" class="btn">Join the waitlist</button>
+      </form>
+      <p class="scarcity">◆ Limited founding run · only 1,500 kits</p>
+      <p class="wl-note">Launching 14 September 2026 · No spam, just chaos.</p>
+      <p class="wl-success" id="wlSuccess">You're on the list ✦ keep your scissors sharp.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="brandmark" style="font-style:italic;">cut it out</div>
+    <p>A fashion-altering vanity kit by Madeleine White.</p>
+    <p class="tiny">For clothes that need a little chaos · © 2026</p>
+  </div>
+</footer>
+
+<script>
+  /* ---- graceful image placeholders ---- */
+  document.querySelectorAll('.ph img').forEach(img=>{
+    const mark=()=>{img.classList.add('broken');img.closest('.ph').classList.add('show-ph');};
+    if(img.complete && img.naturalWidth===0) mark();
+    img.addEventListener('error',mark);
+  });
+
+  /* ---- reveal on scroll ---- */
+  const io=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+  },{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---- opener: scroll-driven case opening ---- */
+  const opener=document.getElementById('opener');
+  const opClosed=document.querySelector('.op-closed');
+  const opOpen=document.querySelector('.op-open');
+  const tClosed=document.querySelector('.t-closed');
+  const tOpen=document.querySelector('.t-open');
+  const opHint=document.getElementById('opHint');
+  const opChips=[...document.querySelectorAll('.op-chip')];
+  const ss=(p,a,b)=>{const t=Math.max(0,Math.min(1,(p-a)/(b-a)));return t*t*(3-2*t);};
+  let opTicking=false;
+  function onOpenerScroll(){
+    if(opTicking)return; opTicking=true;
+    requestAnimationFrame(()=>{
+      if(opener && window.innerWidth>880){
+        const total=opener.offsetHeight-window.innerHeight;
+        const p=Math.max(0,Math.min(1,(-opener.getBoundingClientRect().top)/total));
+        const cOut=ss(p,0.08,0.5);
+        opClosed.style.opacity=(1-cOut).toFixed(3);
+        opClosed.style.transform=`translateY(${(-p*72).toFixed(1)}px) scale(${(1+p*0.05).toFixed(3)})`;
+        const oIn=ss(p,0.12,0.58);
+        opOpen.style.opacity=oIn.toFixed(3);
+        opOpen.style.transform=`scale(${(1.06-oIn*0.06).toFixed(3)})`;
+        const ti=ss(p,0.34,0.6);
+        tClosed.style.opacity=(1-ti).toFixed(3);
+        tOpen.style.opacity=ti.toFixed(3);
+        opHint.style.opacity=(1-ss(p,0,0.12)).toFixed(3);
+        opChips.forEach((c,i)=>{const cp=ss(p,0.58+i*0.05,0.74+i*0.05);
+          c.style.opacity=cp.toFixed(3);c.style.transform=`translateY(${((1-cp)*16).toFixed(1)}px)`;});
+      }
+      opTicking=false;
+    });
+  }
+  window.addEventListener('scroll',onOpenerScroll,{passive:true});
+  window.addEventListener('resize',onOpenerScroll);
+  onOpenerScroll();
+
+  /* ---- countdown to launch ---- */
+  const launch=new Date('2026-09-14T09:00:00');
+  function tick(){
+    const now=new Date();
+    let d=Math.max(0, launch-now);
+    const days=Math.floor(d/86400000); d-=days*86400000;
+    const hrs=Math.floor(d/3600000);   d-=hrs*3600000;
+    const min=Math.floor(d/60000);     d-=min*60000;
+    const sec=Math.floor(d/1000);
+    const pad=n=>String(n).padStart(2,'0');
+    document.getElementById('cd-days').textContent=days;
+    document.getElementById('cd-hrs').textContent=pad(hrs);
+    document.getElementById('cd-min').textContent=pad(min);
+    document.getElementById('cd-sec').textContent=pad(sec);
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---- waitlist (fake) ---- */
+  function joinWaitlist(e){
+    e.preventDefault();
+    document.getElementById('wlForm').style.display='none';
+    const scar=document.querySelector('.scarcity'); if(scar)scar.style.display='none';
+    document.getElementById('wlSuccess').style.display='block';
+    return false;
+  }
+
+  /* ---- Chart.js: saves by content type ---- */
+  const ctx=document.getElementById('savesChart');
+  const sage='#c3cba6', butter='#f0e4c0', pink='#e3b9b9', cream='#f9f6ec';
+  new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['DIY /\ntransformation','Styling /\noutfit ideas','Hauls /\nshopping','Vlogs /\nlifestyle'],
+      datasets:[{
+        data:[4820,1640,910,540],
+        backgroundColor:[butter, sage, 'rgba(195,203,166,.55)','rgba(195,203,166,.35)'],
+        borderColor:[pink,'transparent','transparent','transparent'],
+        borderWidth:[2,0,0,0],
+        borderRadius:6,
+        barPercentage:.7,
+        categoryPercentage:.78
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#444f2d',titleColor:cream,bodyColor:cream,
+          callbacks:{label:(c)=>c.parsed.y.toLocaleString()+' saves / 100k views'}
+        }
+      },
+      scales:{
+        x:{
+          ticks:{color:'rgba(249,246,236,.8)',font:{family:'Jost',size:11},maxRotation:0,
+            callback:function(v){return this.getLabelForValue(v).split('\n');}},
+          grid:{display:false},border:{color:'rgba(195,203,166,.3)'}
+        },
+        y:{
+          beginAtZero:true,
+          ticks:{color:'rgba(249,246,236,.5)',font:{family:'Jost',size:11},
+            callback:v=>v.toLocaleString()},
+          grid:{color:'rgba(195,203,166,.12)'},border:{display:false}
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
